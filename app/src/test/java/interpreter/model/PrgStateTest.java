@@ -2,7 +2,9 @@ package interpreter.model;
 
 import interpreter.exceptions.ADTException;
 import interpreter.model.adt.IDictionary;
+import interpreter.model.adt.IHeap;
 import interpreter.model.adt.MyDictionary;
+import interpreter.model.adt.MyHeap;
 import interpreter.model.adt.MyList;
 import interpreter.model.adt.MyStack;
 import interpreter.model.stmt.IStmt;
@@ -13,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
 import java.io.StringReader;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,6 +36,7 @@ class PrgStateTest {
         assertEquals(0, state.getOut().size());
 
         assertNotNull(state.getFileTable());
+        assertNotNull(state.getHeap());
         assertSame(program, state.getOriginalProgram());
     }
 
@@ -49,6 +53,16 @@ class PrgStateTest {
         IDictionary<StringValue, BufferedReader> newFileTable = new MyDictionary<>();
         state.setFileTable(newFileTable);
         assertSame(newFileTable, state.getFileTable());
+    }
+
+    @Test
+    void heapCanBeReplaced() {
+        PrgState state = PrgState.of(new NopStmt());
+        IHeap heap = new MyHeap();
+
+        state.setHeap(heap);
+
+        assertSame(heap, state.getHeap());
     }
 
     @Test
@@ -69,7 +83,8 @@ class PrgStateTest {
         String expected = "ExeStack:\n" +
                 "SymTable:\n" +
                 "Out:\n" +
-                "FileTable:\n";
+                "FileTable:\n" +
+                "Heap:\n";
         assertEquals(expected, state.toLogString());
     }
 
@@ -80,6 +95,10 @@ class PrgStateTest {
         state.getSymTable().put("x", new IntValue(10));
         state.getOut().add(new IntValue(42));
         state.getFileTable().put(new StringValue("test.in"), new BufferedReader(new StringReader("")));
+        state.getHeap().setContent(Map.of(
+                3, new IntValue(30),
+                1, new IntValue(10),
+                2, new IntValue(20)));
 
         String expected = "ExeStack:\n" +
                 stmt + "\n" +
@@ -88,7 +107,11 @@ class PrgStateTest {
                 "Out:\n" +
                 "42\n" +
                 "FileTable:\n" +
-                "test.in\n";
+                "test.in\n" +
+                "Heap:\n" +
+                "1 --> 10\n" +
+                "2 --> 20\n" +
+                "3 --> 30\n";
         assertEquals(expected, state.toLogString());
     }
 }
