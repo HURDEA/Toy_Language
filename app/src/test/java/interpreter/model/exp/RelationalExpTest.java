@@ -3,7 +3,9 @@ package interpreter.model.exp;
 import interpreter.exceptions.ExpressionException;
 import interpreter.exceptions.MyException;
 import interpreter.model.adt.IDictionary;
+import interpreter.model.adt.IHeap;
 import interpreter.model.adt.MyDictionary;
+import interpreter.model.adt.MyHeap;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
@@ -15,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RelationalExpTest {
     private IDictionary<String, IValue> symTable;
+    private final IHeap heap = new MyHeap();
 
     @BeforeEach
     void setUp() {
@@ -31,9 +34,9 @@ class RelationalExpTest {
         IExp falseExp1 = new RelationalExp(Relop.LT, num(3), num(2));
         IExp falseExp2 = new RelationalExp(Relop.LT, num(2), num(2));
 
-        assertEquals(new BoolValue(true), trueExp.eval(symTable));
-        assertEquals(new BoolValue(false), falseExp1.eval(symTable));
-        assertEquals(new BoolValue(false), falseExp2.eval(symTable));
+        assertEquals(new BoolValue(true), trueExp.eval(symTable, heap));
+        assertEquals(new BoolValue(false), falseExp1.eval(symTable, heap));
+        assertEquals(new BoolValue(false), falseExp2.eval(symTable, heap));
     }
 
     @Test
@@ -42,9 +45,9 @@ class RelationalExpTest {
         IExp trueExp2 = new RelationalExp(Relop.LE, num(2), num(2));
         IExp falseExp = new RelationalExp(Relop.LE, num(3), num(2));
 
-        assertEquals(new BoolValue(true), trueExp1.eval(symTable));
-        assertEquals(new BoolValue(true), trueExp2.eval(symTable));
-        assertEquals(new BoolValue(false), falseExp.eval(symTable));
+        assertEquals(new BoolValue(true), trueExp1.eval(symTable, heap));
+        assertEquals(new BoolValue(true), trueExp2.eval(symTable, heap));
+        assertEquals(new BoolValue(false), falseExp.eval(symTable, heap));
     }
 
     @Test
@@ -52,8 +55,8 @@ class RelationalExpTest {
         IExp trueExp = new RelationalExp(Relop.EQ, num(5), num(5));
         IExp falseExp = new RelationalExp(Relop.EQ, num(5), num(6));
 
-        assertEquals(new BoolValue(true), trueExp.eval(symTable));
-        assertEquals(new BoolValue(false), falseExp.eval(symTable));
+        assertEquals(new BoolValue(true), trueExp.eval(symTable, heap));
+        assertEquals(new BoolValue(false), falseExp.eval(symTable, heap));
     }
 
     @Test
@@ -61,8 +64,8 @@ class RelationalExpTest {
         IExp trueExp = new RelationalExp(Relop.NE, num(5), num(6));
         IExp falseExp = new RelationalExp(Relop.NE, num(5), num(5));
 
-        assertEquals(new BoolValue(true), trueExp.eval(symTable));
-        assertEquals(new BoolValue(false), falseExp.eval(symTable));
+        assertEquals(new BoolValue(true), trueExp.eval(symTable, heap));
+        assertEquals(new BoolValue(false), falseExp.eval(symTable, heap));
     }
 
     @Test
@@ -71,9 +74,9 @@ class RelationalExpTest {
         IExp falseExp1 = new RelationalExp(Relop.GT, num(3), num(7));
         IExp falseExp2 = new RelationalExp(Relop.GT, num(3), num(3));
 
-        assertEquals(new BoolValue(true), trueExp.eval(symTable));
-        assertEquals(new BoolValue(false), falseExp1.eval(symTable));
-        assertEquals(new BoolValue(false), falseExp2.eval(symTable));
+        assertEquals(new BoolValue(true), trueExp.eval(symTable, heap));
+        assertEquals(new BoolValue(false), falseExp1.eval(symTable, heap));
+        assertEquals(new BoolValue(false), falseExp2.eval(symTable, heap));
     }
 
     @Test
@@ -82,9 +85,9 @@ class RelationalExpTest {
         IExp trueExp2 = new RelationalExp(Relop.GE, num(3), num(3));
         IExp falseExp = new RelationalExp(Relop.GE, num(3), num(7));
 
-        assertEquals(new BoolValue(true), trueExp1.eval(symTable));
-        assertEquals(new BoolValue(true), trueExp2.eval(symTable));
-        assertEquals(new BoolValue(false), falseExp.eval(symTable));
+        assertEquals(new BoolValue(true), trueExp1.eval(symTable, heap));
+        assertEquals(new BoolValue(true), trueExp2.eval(symTable, heap));
+        assertEquals(new BoolValue(false), falseExp.eval(symTable, heap));
     }
 
     @Test
@@ -95,7 +98,7 @@ class RelationalExpTest {
                 num(10)
         );
 
-        var ex = assertThrows(ExpressionException.class, () -> exp.eval(symTable));
+        var ex = assertThrows(ExpressionException.class, () -> exp.eval(symTable, heap));
         assertEquals("first operand is not an integer", ex.getMessage());
     }
 
@@ -107,7 +110,7 @@ class RelationalExpTest {
                 new ValueExp(new StringValue("test"))
         );
 
-        var ex = assertThrows(ExpressionException.class, () -> exp.eval(symTable));
+        var ex = assertThrows(ExpressionException.class, () -> exp.eval(symTable, heap));
         assertEquals("second operand is not an integer", ex.getMessage());
     }
 
