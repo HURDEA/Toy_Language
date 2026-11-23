@@ -4,7 +4,9 @@ import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.type.IntType;
+import interpreter.model.type.RefType;
 import interpreter.model.value.IntValue;
+import interpreter.model.value.RefValue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,6 +25,13 @@ class VarDeclStmtTest {
         new VarDeclStmt("x", new IntType()).execute(state);
 
         assertEquals(new IntValue(0), state.getSymTable().lookup("x"));
+    }
+
+    @Test
+    void declaredReferenceVariableGetsNullReferenceValue() throws MyException {
+        new VarDeclStmt("r", new RefType(new IntType())).execute(state);
+
+        assertEquals(new RefValue(0, new IntType()), state.getSymTable().lookup("r"));
     }
 
     @Test
