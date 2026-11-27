@@ -4,7 +4,15 @@ import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.stmt.IStmt;
+import interpreter.model.stmt.ForkStmt;
+import interpreter.model.stmt.CompStmt;
+import interpreter.model.stmt.NewStmt;
 import interpreter.model.stmt.NopStmt;
+import interpreter.model.stmt.PrintStmt;
+import interpreter.model.stmt.VarDeclStmt;
+import interpreter.model.exp.ReadHeapExp;
+import interpreter.model.exp.ValueExp;
+import interpreter.model.exp.VarExp;
 import interpreter.model.type.IntType;
 import interpreter.model.type.RefType;
 import interpreter.model.value.IntValue;
@@ -156,7 +164,7 @@ class ControllerTest {
     @Test
     void garbageCollectorRetainsChildOnlyRoots() throws MyException {
         PrgState parent = PrgState.of(new NopStmt());
-        PrgState child = new interpreter.model.stmt.ForkStmt(new NopStmt()).execute(parent).orElseThrow();
+        PrgState child = new ForkStmt(new NopStmt()).execute(parent).orElseThrow();
         int address = parent.getHeap().allocate(new IntValue(99));
         child.getSymTable().put("x", new RefValue(address, new IntType()));
         int unused = parent.getHeap().allocate(new IntValue(5));
@@ -164,5 +172,22 @@ class ControllerTest {
         controller.collectGarbage(List.of(parent, child));
         assertEquals(new IntValue(99), child.getHeap().get(address));
         assertFalse(child.getHeap().isDefined(unused));
+    }
+
+    @Test
+    void example11RunsConcurrently() throws Exception {
+        PrgState state = run(Examples.EX11);
+        assertEquals(new IntValue(30), state.getHeap().get(1));
+        assertEquals(List.of(10, 30, 30, 32), state.getOut().toList().stream()
+                .map(value -> ((IntValue) value).val()).sorted().toList());
+    }
+
+    @Test
+    void childCanAllocateAndReadAfterParentFinishes() throws Exception {
+        IStmt program = new CompStmt(new ForkStmt(new CompStmt(
+                new VarDeclStmt("x", new RefType(new IntType())),
+                new CompStmt(new NewStmt("x", new ValueExp(new IntValue(99))),
+                        new PrintStmt(new ReadHeapExp(new VarExp("x")))))), new NopStmt());
+        assertEquals(List.of(new IntValue(99)), run(program).getOut().toList());
     }
 }

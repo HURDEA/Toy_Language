@@ -10,6 +10,7 @@ import interpreter.model.exp.VarExp;
 import interpreter.model.stmt.AssignStmt;
 import interpreter.model.stmt.CloseRFileStmt;
 import interpreter.model.stmt.CompStmt;
+import interpreter.model.stmt.ForkStmt;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.stmt.IfStmt;
 import interpreter.model.stmt.NewStmt;
@@ -122,6 +123,19 @@ public class Examples {
                                     new AssignStmt("v", new ArithExp(ArithOp.SUB,
                                             new VarExp("v"), new ValueExp(new IntValue(1)))))),
                             new PrintStmt(new VarExp("v")))));
+
+    // Ex11: fork a thread that writes the shared heap and changes its own variable.
+    public static final IStmt EX11 = new CompStmt(new VarDeclStmt("v", new IntType()),
+            new CompStmt(new VarDeclStmt("a", new RefType(new IntType())),
+                    new CompStmt(new AssignStmt("v", new ValueExp(new IntValue(10))),
+                            new CompStmt(new NewStmt("a", new ValueExp(new IntValue(22))),
+                                    new CompStmt(new ForkStmt(
+                                            new CompStmt(new WriteHeapStmt("a", new ValueExp(new IntValue(30))),
+                                                    new CompStmt(new AssignStmt("v", new ValueExp(new IntValue(32))),
+                                                            new CompStmt(new PrintStmt(new VarExp("v")),
+                                                                    new PrintStmt(new ReadHeapExp(new VarExp("a"))))))),
+                                            new CompStmt(new PrintStmt(new VarExp("v")),
+                                                    new PrintStmt(new ReadHeapExp(new VarExp("a")))))))));
 
     public static final IStmt ex1 = EX1;
     public static final IStmt ex2 = EX2;
