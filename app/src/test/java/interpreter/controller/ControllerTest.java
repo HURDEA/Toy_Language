@@ -25,7 +25,7 @@ class ControllerTest {
     @TempDir
     Path tempDir;
 
-    private PrgState run(IStmt program) throws MyException {
+    private PrgState run(IStmt program) throws MyException, InterruptedException {
         PrgState state = PrgState.of(program);
         String logPath = tempDir.resolve("test_log.txt").toString();
         new Controller(new Repository(state, logPath), false).allStep();
@@ -33,7 +33,7 @@ class ControllerTest {
     }
 
     @Test
-    void example1PrintsTwo() throws MyException {
+    void example1PrintsTwo() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX1);
 
         assertTrue(state.getExeStack().isEmpty());
@@ -42,7 +42,7 @@ class ControllerTest {
     }
 
     @Test
-    void example2PrintsEighteen() throws MyException {
+    void example2PrintsEighteen() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX2);
 
         assertTrue(state.getExeStack().isEmpty());
@@ -51,7 +51,7 @@ class ControllerTest {
     }
 
     @Test
-    void example3PrintsTwo() throws MyException {
+    void example3PrintsTwo() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX3);
 
         assertTrue(state.getExeStack().isEmpty());
@@ -68,7 +68,7 @@ class ControllerTest {
     }
 
     @Test
-    void fileExampleReadsBothNumbersAndClosesTheFile() throws IOException, MyException {
+    void fileExampleReadsBothNumbersAndClosesTheFile() throws IOException, MyException, InterruptedException {
         Path input = tempDir.resolve("test.in");
         Files.writeString(input, "15\n50\n");
 
@@ -79,14 +79,14 @@ class ControllerTest {
     }
 
     @Test
-    void example5PrintsTheSmallerValue() throws MyException {
+    void example5PrintsTheSmallerValue() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX5);
 
         assertEquals(List.of(new IntValue(5)), state.getOut().toList());
     }
 
     @Test
-    void example6PrintsReferencesAndRetainsTheirHeapValues() throws MyException {
+    void example6PrintsReferencesAndRetainsTheirHeapValues() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX6);
 
         assertEquals(List.of(new RefValue(1, new IntType()),
@@ -96,14 +96,14 @@ class ControllerTest {
     }
 
     @Test
-    void example7ReadsHeapValues() throws MyException {
+    void example7ReadsHeapValues() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX7);
 
         assertEquals(List.of(new IntValue(20), new IntValue(25)), state.getOut().toList());
     }
 
     @Test
-    void example8WritesAndReadsHeapValue() throws MyException {
+    void example8WritesAndReadsHeapValue() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX8);
 
         assertEquals(List.of(new IntValue(20), new IntValue(35)), state.getOut().toList());
@@ -111,7 +111,7 @@ class ControllerTest {
     }
 
     @Test
-    void example9PrintsTheOriginalTransitiveHeapValue() throws MyException {
+    void example9PrintsTheOriginalTransitiveHeapValue() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX9);
 
         assertEquals(List.of(new IntValue(20)), state.getOut().toList());
@@ -122,7 +122,7 @@ class ControllerTest {
     }
 
     @Test
-    void example10CountsDownWithWhileLoop() throws MyException {
+    void example10CountsDownWithWhileLoop() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX10);
 
         assertEquals(List.of(new IntValue(4), new IntValue(3), new IntValue(2),
@@ -131,7 +131,7 @@ class ControllerTest {
     }
 
     @Test
-    void logContainsTheFourStateSectionsInOrder() throws MyException, IOException {
+    void logContainsTheFourStateSectionsInOrder() throws MyException, IOException, InterruptedException {
         run(Examples.EX1);
 
         String log = Files.readString(tempDir.resolve("test_log.txt"));
@@ -142,5 +142,27 @@ class ControllerTest {
 
         assertTrue(0 <= executionStack && executionStack < symbolTable);
         assertTrue(symbolTable < output && output < fileTable);
+    }
+
+    @Test
+    void removeCompletedPrgKeepsOnlyRunningStates() throws MyException {
+        PrgState running = PrgState.of(new NopStmt());
+        PrgState completed = PrgState.of(new NopStmt());
+        completed.oneStep();
+        var controller = new Controller(new Repository(running, tempDir.resolve("log.txt").toString()), false);
+        assertEquals(List.of(running), controller.removeCompletedPrg(List.of(running, completed)));
+    }
+
+    @Test
+    void garbageCollectorRetainsChildOnlyRoots() throws MyException {
+        PrgState parent = PrgState.of(new NopStmt());
+        PrgState child = new interpreter.model.stmt.ForkStmt(new NopStmt()).execute(parent).orElseThrow();
+        int address = parent.getHeap().allocate(new IntValue(99));
+        child.getSymTable().put("x", new RefValue(address, new IntType()));
+        int unused = parent.getHeap().allocate(new IntValue(5));
+        var controller = new Controller(new Repository(parent, tempDir.resolve("log.txt").toString()), false);
+        controller.collectGarbage(List.of(parent, child));
+        assertEquals(new IntValue(99), child.getHeap().get(address));
+        assertFalse(child.getHeap().isDefined(unused));
     }
 }

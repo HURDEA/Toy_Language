@@ -37,7 +37,7 @@ class RepositoryTest {
     }
 
     @Test
-    void executeExampleProgramLogsEveryStepWithAllSections(@TempDir Path tempDir) throws MyException, IOException {
+    void executeExampleProgramLogsEveryStepWithAllSections(@TempDir Path tempDir) throws MyException, IOException, InterruptedException {
         Path logFile = tempDir.resolve("example1_log.txt");
         IStmt program = Examples.EX1;
         PrgState state = PrgState.of(program);
