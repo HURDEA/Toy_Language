@@ -64,9 +64,7 @@ class ControllerTest {
         PrgState state = PrgState.of(new NopStmt());
         state.getExeStack().pop();
 
-        Controller controller = new Controller(new Repository(state), false);
-
-        assertThrows(StatementException.class, () -> controller.oneStep(state));
+        assertThrows(StatementException.class, state::oneStep);
     }
 
     @Test

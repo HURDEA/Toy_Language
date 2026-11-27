@@ -71,7 +71,7 @@ class WhileStmtTest {
 
         Controller controller = new Controller(new Repository(state), false);
         while (!state.getExeStack().isEmpty()) {
-            controller.oneStep(state);
+            state.oneStep();
         }
         return state;
     }

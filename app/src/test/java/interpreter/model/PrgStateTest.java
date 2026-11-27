@@ -1,6 +1,8 @@
 package interpreter.model;
 
 import interpreter.exceptions.ADTException;
+import interpreter.exceptions.MyException;
+import interpreter.exceptions.StatementException;
 import interpreter.model.adt.IDictionary;
 import interpreter.model.adt.IHeap;
 import interpreter.model.adt.MyDictionary;
@@ -80,7 +82,7 @@ class PrgStateTest {
     void toLogStringFormatsEmptyStateCorrectly() throws ADTException {
         PrgState state = PrgState.of(new NopStmt());
         state.getExeStack().pop();
-        String expected = "ExeStack:\n" +
+        String expected = "Id: " + state.getId() + "\nExeStack:\n" +
                 "SymTable:\n" +
                 "Out:\n" +
                 "FileTable:\n" +
@@ -100,7 +102,7 @@ class PrgStateTest {
                 1, new IntValue(10),
                 2, new IntValue(20)));
 
-        String expected = "ExeStack:\n" +
+        String expected = "Id: " + state.getId() + "\nExeStack:\n" +
                 stmt + "\n" +
                 "SymTable:\n" +
                 "x --> 10\n" +
@@ -113,5 +115,17 @@ class PrgStateTest {
                 "2 --> 20\n" +
                 "3 --> 30\n";
         assertEquals(expected, state.toLogString());
+    }
+
+    @Test
+    void statesHaveUniqueIdsAndTrackExecution() throws MyException {
+        PrgState first = PrgState.of(new NopStmt());
+        PrgState second = PrgState.of(new NopStmt());
+        assertNotEquals(first.getId(), second.getId());
+        assertTrue(first.toString().startsWith("Id: " + first.getId() + "\n"));
+        assertTrue(first.isNotCompleted());
+        assertTrue(first.oneStep().isEmpty());
+        assertFalse(first.isNotCompleted());
+        assertThrows(StatementException.class, first::oneStep);
     }
 }
