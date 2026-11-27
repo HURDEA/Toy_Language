@@ -12,9 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Repository implements IRepository {
-    private final List<PrgState> programs = new ArrayList<>();
-    private int currentPosition = 0;
-    private String logFilePath;
+    private List<PrgState> programs = new ArrayList<>();
+    private final String logFilePath;
 
     public Repository(PrgState program, String logFilePath) {
         this.programs.add(program);
@@ -34,20 +33,20 @@ public class Repository implements IRepository {
     }
 
     @Override
-    public PrgState getCrtPrg() {
-        return programs.get(currentPosition);
+    public List<PrgState> getPrgList() {
+        return new ArrayList<>(programs);
     }
 
     @Override
-    public void addProgram(PrgState program) {
-        programs.add(program);
+    public void setPrgList(List<PrgState> prgList) {
+        programs = new ArrayList<>(prgList);
     }
 
     @Override
-    public void logPrgStateExec() throws MyException {
+    public void logPrgStateExec(PrgState state) throws MyException {
         try (var logFile = new PrintWriter(
                 new BufferedWriter(new FileWriter(logFilePath, true)))) { // append
-            logFile.println(getCrtPrg().toLogString());
+            logFile.println(state.toLogString());
         } catch (IOException e) {
             throw new RepositoryException("cannot write the log file " + logFilePath + ": " + e.getMessage());
         }

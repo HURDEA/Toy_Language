@@ -13,6 +13,8 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -24,7 +26,7 @@ class RepositoryTest {
         PrgState state = PrgState.of(new NopStmt());
         IRepository repo = new Repository(state, logFile.toString());
 
-        repo.logPrgStateExec();
+        repo.logPrgStateExec(state);
 
         assertTrue(Files.exists(logFile));
         String content = Files.readString(logFile);
@@ -67,7 +69,7 @@ class RepositoryTest {
         PrgState state = PrgState.of(new NopStmt());
         IRepository repo = new Repository(state, invalidPath);
 
-        RepositoryException exception = assertThrows(RepositoryException.class, repo::logPrgStateExec);
+        RepositoryException exception = assertThrows(RepositoryException.class, () -> repo.logPrgStateExec(state));
         assertTrue(exception.getMessage().contains("cannot write the log file"));
     }
 
@@ -77,9 +79,12 @@ class RepositoryTest {
         PrgState state2 = PrgState.of(new NopStmt());
 
         IRepository repo = new Repository(state1);
-        assertSame(state1, repo.getCrtPrg());
-
-        repo.addProgram(state2);
-        assertSame(state1, repo.getCrtPrg());
+        assertEquals(List.of(state1), repo.getPrgList());
+        var states = new ArrayList<>(List.of(state1, state2));
+        repo.setPrgList(states);
+        states.clear();
+        assertEquals(List.of(state1, state2), repo.getPrgList());
+        repo.getPrgList().clear();
+        assertEquals(List.of(state1, state2), repo.getPrgList());
     }
 }
