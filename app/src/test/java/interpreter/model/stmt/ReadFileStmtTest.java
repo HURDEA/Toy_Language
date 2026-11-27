@@ -54,7 +54,7 @@ class ReadFileStmtTest {
         IStmt readStmt = new ReadFileStmt(new ValueExp(fileStringVal), "varc");
 
         // 1st read -> 15
-        readStmt.execute(state);
+        assertTrue(readStmt.execute(state).isEmpty());
         assertEquals(new IntValue(15), state.getSymTable().lookup("varc"));
 
         // 2nd read -> 42
@@ -66,7 +66,7 @@ class ReadFileStmtTest {
         assertEquals(new IntValue(-7), state.getSymTable().lookup("varc"));
 
         // 4th read -> EOF -> 0
-        readStmt.execute(state);
+        assertTrue(readStmt.execute(state).isEmpty());
         assertEquals(new IntValue(0), state.getSymTable().lookup("varc"));
 
         // 5th read -> EOF again -> 0

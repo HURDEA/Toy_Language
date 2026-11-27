@@ -24,7 +24,7 @@ class AssignStmtTest {
     @Test
     void assignmentChangesVariableValue() throws MyException {
         new VarDeclStmt("x", new IntType()).execute(state);
-        new AssignStmt("x", new ValueExp(new IntValue(5))).execute(state);
+        assertTrue(new AssignStmt("x", new ValueExp(new IntValue(5))).execute(state).isEmpty());
 
         assertEquals(new IntValue(5), state.getSymTable().lookup("x"));
     }

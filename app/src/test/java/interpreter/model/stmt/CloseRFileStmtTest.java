@@ -53,9 +53,7 @@ class CloseRFileStmtTest {
         assertNotNull(reader);
 
         IStmt closeStmt = new CloseRFileStmt(new ValueExp(fileStringVal));
-        PrgState resultState = closeStmt.execute(state);
-
-        assertSame(state, resultState);
+        assertTrue(closeStmt.execute(state).isEmpty());
         assertFalse(state.getFileTable().isDefined(fileStringVal));
 
         // Verifying reader was closed by checking that reading from it fails

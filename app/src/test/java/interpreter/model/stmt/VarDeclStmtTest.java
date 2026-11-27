@@ -22,7 +22,7 @@ class VarDeclStmtTest {
 
     @Test
     void declaredVariableGetsDefaultValue() throws MyException {
-        new VarDeclStmt("x", new IntType()).execute(state);
+        assertTrue(new VarDeclStmt("x", new IntType()).execute(state).isEmpty());
 
         assertEquals(new IntValue(0), state.getSymTable().lookup("x"));
     }

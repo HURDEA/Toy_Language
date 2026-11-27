@@ -46,9 +46,7 @@ class OpenRFileStmtTest {
         StringValue fileStringVal = new StringValue(filePath.toString());
         IStmt stmt = new OpenRFileStmt(new ValueExp(fileStringVal));
 
-        PrgState resultState = stmt.execute(state);
-
-        assertSame(state, resultState);
+        assertTrue(stmt.execute(state).isEmpty());
         assertTrue(state.getFileTable().isDefined(fileStringVal));
         assertNotNull(state.getFileTable().lookup(fileStringVal));
     }

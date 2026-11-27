@@ -16,8 +16,6 @@ class NopStmtTest {
 
     @Test
     void nopDoesNotChangeProgramState() {
-        PrgState result = new NopStmt().execute(state);
-
-        assertSame(state, result);
+        assertTrue(new NopStmt().execute(state).isEmpty());
     }
 }

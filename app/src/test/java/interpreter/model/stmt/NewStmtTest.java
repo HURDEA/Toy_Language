@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NewStmtTest {
     private PrgState state;
@@ -26,7 +27,7 @@ class NewStmtTest {
 
     @Test
     void allocatesHeapValueAndUpdatesVariable() throws MyException {
-        new NewStmt("r", new ValueExp(new IntValue(20))).execute(state);
+        assertTrue(new NewStmt("r", new ValueExp(new IntValue(20))).execute(state).isEmpty());
 
         assertEquals(new RefValue(1, new IntType()), state.getSymTable().lookup("r"));
         assertEquals(new IntValue(20), state.getHeap().get(1));

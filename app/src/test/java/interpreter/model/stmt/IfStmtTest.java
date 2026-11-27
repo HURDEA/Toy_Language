@@ -24,7 +24,7 @@ class IfStmtTest {
         IStmt thenStmt = new PrintStmt(new ValueExp(new IntValue(1)));
         IStmt elseStmt = new PrintStmt(new ValueExp(new IntValue(2)));
 
-        new IfStmt(new ValueExp(new BoolValue(true)), thenStmt, elseStmt).execute(state);
+        assertTrue(new IfStmt(new ValueExp(new BoolValue(true)), thenStmt, elseStmt).execute(state).isEmpty());
 
         assertEquals(thenStmt, state.getExeStack().pop());
     }
@@ -34,7 +34,7 @@ class IfStmtTest {
         IStmt thenStmt = new PrintStmt(new ValueExp(new IntValue(1)));
         IStmt elseStmt = new PrintStmt(new ValueExp(new IntValue(2)));
 
-        new IfStmt(new ValueExp(new BoolValue(false)), thenStmt, elseStmt).execute(state);
+        assertTrue(new IfStmt(new ValueExp(new BoolValue(false)), thenStmt, elseStmt).execute(state).isEmpty());
 
         assertEquals(elseStmt, state.getExeStack().pop());
     }

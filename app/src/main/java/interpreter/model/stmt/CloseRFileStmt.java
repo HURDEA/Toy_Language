@@ -9,10 +9,11 @@ import interpreter.model.value.StringValue;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.util.Optional;
 
 public record CloseRFileStmt(IExp exp) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         if (!(exp.eval(state.getSymTable(), state.getHeap()) instanceof StringValue fileName))
             throw new StatementException("closeRFile: " + exp + " is not a string");
 
@@ -30,7 +31,7 @@ public record CloseRFileStmt(IExp exp) implements IStmt {
             throw new StatementException("closeRFile: " + e.getMessage());
         }
 
-        return state;
+        return Optional.empty();
     }
 
     @Override

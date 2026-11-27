@@ -19,7 +19,7 @@ class PrintStmtTest {
 
     @Test
     void printAddsValueToOutput() throws MyException {
-        new PrintStmt(new ValueExp(new IntValue(10))).execute(state);
+        assertTrue(new PrintStmt(new ValueExp(new IntValue(10))).execute(state).isEmpty());
 
         assertEquals(1, state.getOut().size());
         assertEquals(new IntValue(10), state.getOut().get(0));

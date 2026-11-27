@@ -19,8 +19,15 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WhileStmtTest {
+    @Test
+    void successfulConditionsReturnEmpty() throws MyException {
+        PrgState state = PrgState.of(new NopStmt());
+        assertTrue(new WhileStmt(new ValueExp(new BoolValue(true)), new NopStmt()).execute(state).isEmpty());
+        assertTrue(new WhileStmt(new ValueExp(new BoolValue(false)), new NopStmt()).execute(state).isEmpty());
+    }
     @Test
     void conditionFalseExecutesBodyZeroTimes() throws MyException {
         PrgState state = runLoop(0);

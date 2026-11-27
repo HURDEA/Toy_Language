@@ -22,7 +22,7 @@ class CompStmtTest {
         IStmt first = new PrintStmt(new ValueExp(new IntValue(1)));
         IStmt second = new PrintStmt(new ValueExp(new IntValue(2)));
 
-        new CompStmt(first, second).execute(state);
+        assertTrue(new CompStmt(first, second).execute(state).isEmpty());
 
         assertEquals(first, state.getExeStack().pop());
         assertEquals(second, state.getExeStack().pop());
