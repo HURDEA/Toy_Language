@@ -1,0 +1,19 @@
+package interpreter.model.stmt;
+
+import interpreter.model.PrgState;
+import interpreter.model.adt.MyStack;
+
+import java.util.Optional;
+
+public record ForkStmt(IStmt stmt) implements IStmt {
+    @Override
+    public Optional<PrgState> execute(PrgState state) {
+        return Optional.of(new PrgState(new MyStack<>(), state.getSymTable().copy(),
+                state.getOut(), state.getFileTable(), state.getHeap(), stmt));
+    }
+
+    @Override
+    public String toString() {
+        return "fork(" + stmt + ")";
+    }
+}
