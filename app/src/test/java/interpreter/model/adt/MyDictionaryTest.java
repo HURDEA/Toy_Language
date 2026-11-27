@@ -83,4 +83,17 @@ class MyDictionaryTest {
         assertEquals(2, copy.size());
         assertFalse(copy.containsKey("c"));
     }
+
+    @Test
+    void copyIsIndependentAndCollectionAccessorsAreSnapshots() throws ADTException {
+        dictionary.put("x", new IntValue(1));
+        IDictionary<String, IntValue> copy = dictionary.copy();
+        copy.update("x", new IntValue(2));
+        dictionary.getContent().clear();
+        assertEquals(new IntValue(1), dictionary.lookup("x"));
+        assertEquals(new IntValue(2), copy.lookup("x"));
+        var keys = dictionary.keySet();
+        dictionary.put("y", new IntValue(3));
+        assertFalse(keys.contains("y"));
+    }
 }

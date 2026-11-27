@@ -10,12 +10,12 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     private final Map<K, V> map = new HashMap<>();
 
     @Override
-    public boolean isDefined(K key) {
+    public synchronized boolean isDefined(K key) {
         return map.containsKey(key);
     }
 
     @Override
-    public V lookup(K key) throws ADTException {
+    public synchronized V lookup(K key) throws ADTException {
         if (!isDefined(key)) {
             throw new ADTException("key " + key + " is not defined");
         }
@@ -23,12 +23,12 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     }
 
     @Override
-    public void put(K key, V value) {
+    public synchronized void put(K key, V value) {
         map.put(key, value);
     }
 
     @Override
-    public void update(K key, V value) throws ADTException {
+    public synchronized void update(K key, V value) throws ADTException {
         if (!isDefined(key)) {
             throw new ADTException("key " + key + " is not defined");
         }
@@ -36,7 +36,7 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     }
 
     @Override
-    public void remove(K key) throws ADTException {
+    public synchronized void remove(K key) throws ADTException {
         if (!isDefined(key)) {
             throw new ADTException("key " + key + " is not defined");
         }
@@ -44,22 +44,29 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     }
 
     @Override
-    public Map<K, V> toMap() {
+    public synchronized Map<K, V> toMap() {
         return Map.copyOf(map);
     }
 
     @Override
-    public Map<K, V> getContent() {
-        return map;
+    public synchronized Map<K, V> getContent() {
+        return new HashMap<>(map);
     }
 
     @Override
-    public Set<K> keySet() {
-        return map.keySet();
+    public synchronized Set<K> keySet() {
+        return Set.copyOf(map.keySet());
     }
 
     @Override
-    public String toString() {
+    public synchronized IDictionary<K, V> copy() {
+        MyDictionary<K, V> result = new MyDictionary<>();
+        result.map.putAll(map);
+        return result;
+    }
+
+    @Override
+    public synchronized String toString() {
         return map.toString();
     }
 }

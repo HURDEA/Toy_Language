@@ -7,32 +7,32 @@ public class MyList<T> implements IList<T> {
     private final List<T> list = new ArrayList<>();
 
     @Override
-    public void add(T v) {
+    public synchronized void add(T v) {
         list.add(v);
     }
 
     @Override
-    public T get(int index) {
+    public synchronized T get(int index) {
         return list.get(index);
     }
 
     @Override
-    public int size() {
+    public synchronized int size() {
         return list.size();
     }
 
     @Override
-    public List<T> getList() {
-        return list;
-    }
-
-    @Override
-    public List<T> toList() {
+    public synchronized List<T> getList() {
         return new ArrayList<>(list);
     }
 
     @Override
-    public String toString() {
+    public synchronized List<T> toList() {
+        return new ArrayList<>(list);
+    }
+
+    @Override
+    public synchronized String toString() {
         return list.toString();
     }
 }
