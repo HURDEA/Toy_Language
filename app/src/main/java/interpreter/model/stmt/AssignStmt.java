@@ -2,8 +2,11 @@ package interpreter.model.stmt;
 
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
+import interpreter.exceptions.TypeCheckException;
 import interpreter.model.PrgState;
+import interpreter.model.adt.IDictionary;
 import interpreter.model.exp.IExp;
+import interpreter.model.type.IType;
 import interpreter.model.value.IValue;
 
 import java.util.Optional;
@@ -22,5 +25,14 @@ public record AssignStmt(String id, IExp exp) implements IStmt {
         symTable.update(id, val);
         return Optional.empty();
     }
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv) throws MyException {
+        if (!typeEnv.isDefined(id))
+            throw new TypeCheckException("variable " + id + " was not declared");
+        if (!typeEnv.lookup(id).equals(exp.typecheck(typeEnv)))
+            throw new TypeCheckException("assignment type mismatch for " + id);
+        return typeEnv;
+    }
+
     @Override public String toString() { return id + "=" + exp; }
 }
