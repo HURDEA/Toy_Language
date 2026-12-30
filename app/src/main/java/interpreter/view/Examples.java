@@ -137,6 +137,14 @@ public class Examples {
                                             new CompStmt(new PrintStmt(new VarExp("v")),
                                                     new PrintStmt(new ReadHeapExp(new VarExp("a")))))))));
 
+    // Ill-typed: assignment of a boolean to an integer.
+    public static final IStmt EX_ILL1 = new CompStmt(new VarDeclStmt("v", new IntType()),
+            new AssignStmt("v", new ValueExp(new BoolValue(true))));
+
+    // Ill-typed: allocation of a boolean through an integer reference.
+    public static final IStmt EX_ILL2 = new CompStmt(new VarDeclStmt("a", new RefType(new IntType())),
+            new NewStmt("a", new ValueExp(new BoolValue(true))));
+
     public static final IStmt ex1 = EX1;
     public static final IStmt ex2 = EX2;
     public static final IStmt ex3 = EX3;
